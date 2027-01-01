@@ -7,8 +7,6 @@
   --text-muted: #666666;
   --accent: #d97706;
   --accent-hover: #b45309;
-  --success: #22c55e;
-  --warning: #eab308;
   --error: #ef4444;
   --border: rgba(255, 255, 255, 0.08);
   --bar-green: #22c55e;
@@ -94,15 +92,6 @@ body {
   border-bottom: none;
 }
 
-.section-title {
-  font-size: 10px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
-  color: var(--text-muted);
-  margin-bottom: 8px;
-}
-
 .progress-bar {
   height: 6px;
   background: var(--bg-tertiary);
@@ -139,15 +128,6 @@ body {
   transform: scale(1.02);
 }
 
-.btn-secondary {
-  background: var(--bg-tertiary);
-  color: var(--text-primary);
-}
-
-.btn-secondary:hover {
-  background: var(--border);
-}
-
 .btn-icon {
   background: none;
   border: none;
@@ -174,15 +154,6 @@ body {
   color: var(--text-secondary);
 }
 
-.error {
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid var(--error);
-  border-radius: 6px;
-  padding: 10px;
-  color: var(--error);
-  font-size: 12px;
-}
-
 /* Usage bar animations */
 @keyframes pulse-warning {
   0%, 100% { opacity: 1; }
@@ -191,30 +162,4 @@ body {
 
 .bar-critical {
   animation: pulse-warning 2s ease-in-out infinite;
-}
-
-/* Tooltip */
-.tooltip {
-  position: relative;
-}
-
-.tooltip::after {
-  content: attr(data-tooltip);
-  position: absolute;
-  bottom: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--bg-secondary);
-  color: var(--text-primary);
-  font-size: 10px;
-  padding: 4px 8px;
-  border-radius: 4px;
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.15s ease;
-}
-
-.tooltip:hover::after {
-  opacity: 1;
 }

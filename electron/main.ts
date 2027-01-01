@@ -2,8 +2,7 @@ import { app, BrowserWindow, ipcMain, Tray, nativeImage, Menu, screen, dialog, N
 import * as path from 'path';
 import * as dotenv from 'dotenv';
 import * as fs from 'fs';
-import { scrapeClaudeUsage, openLoginWindow, openPlatformLoginWindow, isAuthenticated } from './scraper';
-import { getUsageReport, getCostReport, getCreditBalance, ApiData } from './adminApi';
+import { scrapeClaudeUsage, openLoginWindow, isAuthenticated } from './scraper';
 
 // Disable default error dialogs in production
 if (app.isPackaged) {
@@ -47,8 +46,6 @@ for (const envPath of envPaths) {
     break;
   }
 }
-
-console.log('Admin key configured:', !!process.env.ANTHROPIC_ADMIN_KEY);
 
 let mainWindow: BrowserWindow | null = null;
 let tray: Tray | null = null;
@@ -513,59 +510,6 @@ async function refreshAllData() {
   }
 }
 
-async function getApiData(): Promise<ApiData | null> {
-  const adminKey = process.env.ANTHROPIC_ADMIN_KEY;
-  console.log('getApiData called, key exists:', !!adminKey);
-
-  if (!adminKey) {
-    console.log('Admin key not configured');
-    return null;
-  }
-
-  // Accept both sk-ant-admin- and sk-ant-admin01- prefixes
-  if (!adminKey.startsWith('sk-ant-admin')) {
-    console.log('Invalid admin key format');
-    return null;
-  }
-
-  const now = new Date();
-  // Use a date from 30 days ago to now - using simple date strings
-  const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-  const startDate = thirtyDaysAgo.toISOString().split('T')[0] + 'T00:00:00Z';
-  const endDateStr = new Date(now.getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0] + 'T00:00:00Z';
-
-  try {
-    console.log('Fetching API data from:', startDate, 'to:', endDateStr);
-
-    const [usageReport, costReport, creditBalance] = await Promise.all([
-      getUsageReport(adminKey, {
-        starting_at: startDate,
-        group_by: ['workspace_id', 'model'],
-        limit: 31,
-      }),
-      getCostReport(adminKey, {
-        starting_at: startDate,
-        group_by: ['workspace_id'],
-        limit: 31,
-      }),
-      getCreditBalance(adminKey).catch(err => {
-        console.log('Credit balance not available:', err.message);
-        return null;
-      }),
-    ]);
-
-    console.log('API data fetched successfully');
-    console.log('Usage buckets:', usageReport?.data?.length || 0);
-    console.log('Cost buckets:', costReport?.data?.length || 0);
-    console.log('Credit balance:', creditBalance?.available_credit || 'N/A');
-
-    return { usageReport, costReport, creditBalance };
-  } catch (error) {
-    console.error('Error fetching API data:', error);
-    throw error;
-  }
-}
-
 function startAutoRefresh() {
   // Refresh every 60 seconds
   refreshInterval = setInterval(refreshAllData, 60000);
@@ -591,19 +535,8 @@ ipcMain.handle('claude-max:login', async () => {
   return openLoginWindow();
 });
 
-ipcMain.handle('platform:login', async () => {
-  return openPlatformLoginWindow();
-});
-
 ipcMain.handle('app:refresh-all', async () => {
   await refreshAllData();
-});
-
-ipcMain.handle('app:get-admin-key-status', () => {
-  const key = process.env.ANTHROPIC_ADMIN_KEY;
-  return {
-    configured: !!key && key.startsWith('sk-ant-admin'),
-  };
 });
 
 // App lifecycle

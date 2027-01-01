@@ -89,21 +89,6 @@ The app requires you to log in to two separate services:
 
 Click the respective "Login" buttons in the app to authenticate. Your session is preserved between app restarts.
 
-## Configuration
-
-### Optional: Admin API Key
-
-For advanced usage analytics, you can configure an Anthropic Admin API key:
-
-1. Get your Admin Key from [Anthropic Console](https://console.anthropic.com/settings/admin-keys)
-2. Create a `.env.local` file in the project root:
-
-```bash
-ANTHROPIC_ADMIN_KEY=sk-ant-admin-your-key-here
-```
-
-> **Note:** The `.env.local` file is gitignored to prevent accidentally committing credentials.
-
 ## Development
 
 ### Project Structure
@@ -113,7 +98,6 @@ claude-usage-tool/
 ├── electron/           # Main process (Electron)
 │   ├── main.ts        # App lifecycle, window management
 │   ├── scraper.ts     # Web scraping for usage data
-│   ├── adminApi.ts    # Admin API client
 │   └── preload.ts     # Secure IPC bridge
 ├── src/               # Renderer process (React)
 │   ├── App.tsx        # Main application component
