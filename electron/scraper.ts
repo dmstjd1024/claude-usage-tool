@@ -20,7 +20,6 @@ export interface ClaudeMaxUsage {
 }
 
 let loginWindow: BrowserWindow | null = null;
-let platformLoginWindow: BrowserWindow | null = null;
 
 const CLAUDE_BASE_URL = 'https://claude.ai';
 const CLAUDE_SESSION_NAME = 'claude-session';
@@ -206,60 +205,5 @@ export function openLoginWindow(): Promise<boolean> {
     });
 
     loginWindow.loadURL(`${CLAUDE_BASE_URL}/login`);
-  });
-}
-
-export function openPlatformLoginWindow(): Promise<boolean> {
-  return new Promise((resolve) => {
-    if (platformLoginWindow && !platformLoginWindow.isDestroyed()) {
-      platformLoginWindow.focus();
-      resolve(false);
-      return;
-    }
-
-    platformLoginWindow = new BrowserWindow({
-      width: 600,
-      height: 750,
-      title: 'Login to Claude Platform',
-      webPreferences: {
-        session: getSession(),
-        nodeIntegration: false,
-        contextIsolation: true,
-      },
-    });
-
-    let hasLoggedIn = false;
-    let wasOnLoginPage = false;
-
-    platformLoginWindow.on('closed', () => {
-      platformLoginWindow = null;
-      resolve(hasLoggedIn);
-    });
-
-    platformLoginWindow.webContents.on('did-finish-load', async () => {
-      if (!platformLoginWindow || platformLoginWindow.isDestroyed()) return;
-
-      const url = platformLoginWindow.webContents.getURL();
-      if (!url.includes('platform.claude.com/settings/billing')) return;
-
-      await new Promise(r => setTimeout(r, 2000));
-      if (!platformLoginWindow || platformLoginWindow.isDestroyed()) return;
-
-      const isLoginPage = await platformLoginWindow.webContents.executeJavaScript(`
-        document.body.innerText.includes('Sign in or create a developer account') ||
-        document.body.innerText.includes('Continue with Google')
-      `);
-
-      if (isLoginPage) {
-        wasOnLoginPage = true;
-      } else {
-        hasLoggedIn = true;
-        if (wasOnLoginPage) {
-          setTimeout(() => platformLoginWindow?.close(), 1500);
-        }
-      }
-    });
-
-    platformLoginWindow.loadURL('https://platform.claude.com/settings/billing');
   });
 }

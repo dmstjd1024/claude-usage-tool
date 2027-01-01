@@ -2,7 +2,7 @@ import { app, BrowserWindow, ipcMain, Tray, nativeImage, Menu, screen, dialog, N
 import * as path from 'path';
 import * as dotenv from 'dotenv';
 import * as fs from 'fs';
-import { scrapeClaudeUsage, openLoginWindow, openPlatformLoginWindow, isAuthenticated } from './scraper';
+import { scrapeClaudeUsage, openLoginWindow, isAuthenticated } from './scraper';
 import { getUsageReport, getCostReport, getCreditBalance, ApiData } from './adminApi';
 
 // Disable default error dialogs in production
@@ -589,10 +589,6 @@ ipcMain.handle('claude-max:is-authenticated', async () => {
 
 ipcMain.handle('claude-max:login', async () => {
   return openLoginWindow();
-});
-
-ipcMain.handle('platform:login', async () => {
-  return openPlatformLoginWindow();
 });
 
 ipcMain.handle('app:refresh-all', async () => {
